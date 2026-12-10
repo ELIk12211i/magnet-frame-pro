@@ -126,6 +126,7 @@ def activate(req: ActivateRequest, request: Request):
             machine_uuid=(req.machine_uuid or "").strip(),
             hostname=(req.hostname or "").strip(),
             public_ip=(req.public_ip or "").strip(),
+            app_version=(req.app_version or "").strip(),
         )
     except svc.LicenseError as err:
         raise _convert(err)
@@ -140,6 +141,7 @@ def validate(req: ValidateRequest, request: Request):
             machine_uuid=(req.machine_uuid or "").strip(),
             hostname=(req.hostname or "").strip(),
             public_ip=(req.public_ip or "").strip(),
+            app_version=(req.app_version or "").strip(),
         )
     except svc.LicenseError as err:
         raise _convert(err)

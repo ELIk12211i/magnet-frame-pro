@@ -557,6 +557,11 @@ def init_db() -> None:
                                "TEXT DEFAULT ''")
         _add_column_if_missing(conn, "licenses", "client_public_ip",
                                "TEXT DEFAULT ''")
+        # Client-reported app version (e.g. "3.0.1") — the running build on
+        # the user's machine, refreshed on every activate/validate so the
+        # admin dashboard can see which version each key owner is on.
+        _add_column_if_missing(conn, "licenses", "app_version",
+                               "TEXT DEFAULT ''")
         _add_column_if_missing(conn, "licenses", "last_validation_at",
                                "TEXT")
         _add_column_if_missing(conn, "licenses", "disabled_at",

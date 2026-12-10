@@ -64,6 +64,7 @@
           <th>סטטוס</th>
           <th>קרדיט AI</th>
           <th>IP של מחשב</th>
+          <th>מספר גרסה</th>
           <th>הופעל</th>
           <th>תפוגה</th>
           <th>אימות אחרון</th>
@@ -101,6 +102,10 @@
             {% else %}
               <span class="text-muted">—</span>
             {% endif %}
+          </td>
+          <td class="small">
+            {% if lic.app_version %}<span class="mono-small">{{ lic.app_version }}</span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
           </td>
           <td class="small text-muted">{{ lic.activated_at|localdate }}</td>
           <td class="small text-muted">
@@ -140,7 +145,7 @@
           </td>
         </tr>
       {% else %}
-        <tr><td colspan="11" class="text-center text-muted py-5">
+        <tr><td colspan="12" class="text-center text-muted py-5">
           לא נמצאו רישיונות תואמים.
         </td></tr>
       {% endfor %}

@@ -111,6 +111,7 @@
               <th>קרדיט AI</th>
               <th>לקוח</th>
               <th>נוצר</th>
+              <th>מספר גרסה</th>
             </tr>
           </thead>
           <tbody>
@@ -131,9 +132,10 @@
               </td>
               <td class="text-truncate" style="max-width: 150px;">{{ lic.customer_name or '—' }}</td>
               <td class="text-muted small">{{ lic.created_at|localdate }}</td>
+              <td class="mono-key small">{{ lic.app_version or '—' }}</td>
             </tr>
           {% else %}
-            <tr><td colspan="6" class="text-center text-muted py-4">אין רישיונות עדיין.</td></tr>
+            <tr><td colspan="7" class="text-center text-muted py-4">אין רישיונות עדיין.</td></tr>
           {% endfor %}
           </tbody>
         </table>

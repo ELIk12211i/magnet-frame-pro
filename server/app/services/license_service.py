@@ -265,9 +265,11 @@ def _safe(fn, *args, **kwargs) -> None:
 
 def activate(serial: str, mid: str, ip: str = "", user_agent: str = "",
              machine_uuid: str = "",
-             hostname: str = "", public_ip: str = "") -> Dict[str, Any]:
+             hostname: str = "", public_ip: str = "",
+             app_version: str = "") -> Dict[str, Any]:
     serial = (serial or "").strip()
     mid = (mid or "").strip()
+    app_version = (app_version or "").strip()[:32]
     if not serial or not mid:
         raise LicenseError("יש לספק מפתח רישיון ומזהה מחשב.")
 
@@ -360,6 +362,14 @@ def activate(serial: str, mid: str, ip: str = "", user_agent: str = "",
                       LICENSE_TYPE_YEARLY else _evt.EVENT_VALIDATION_EXPIRED,
                       ip=ip, actor="client")
                 raise LicenseError("תוקף הרישיון פג.")
+            # Even on a no-op refresh, record the client's current app
+            # version so the admin dashboard stays up to date after upgrades.
+            if app_version:
+                conn.execute(
+                    "UPDATE licenses SET app_version = ? WHERE serial_key = ?",
+                    (app_version, serial),
+                )
+                data["app_version"] = app_version
             _safe(_evt.log_event, serial, mid,
                   _evt.EVENT_ACTIVATION_ALREADY_USED, ip=ip, actor="client")
             _safe(_evt.record_activation, serial, mid, ip, "active",
@@ -386,6 +396,8 @@ def activate(serial: str, mid: str, ip: str = "", user_agent: str = "",
                                                     hostname),
                    client_public_ip       = COALESCE(NULLIF(?, ''),
                                                     client_public_ip),
+                   app_version            = COALESCE(NULLIF(?, ''),
+                                                    app_version),
                    status                 = 'active',
                    activated_at           = COALESCE(activated_at, ?),
                    expires_at             = COALESCE(expires_at, ?),
@@ -397,6 +409,7 @@ def activate(serial: str, mid: str, ip: str = "", user_agent: str = "",
             """,
             (mid, incoming_hwid,
              (hostname or "").strip(), (public_ip or "").strip(),
+             app_version,
              activated_at, expires_at,
              activated_at, next_due_iso_activate,
              "הרישיון הופעל בהצלחה.", serial),
@@ -417,9 +430,11 @@ def activate(serial: str, mid: str, ip: str = "", user_agent: str = "",
 
 def validate(serial: str, mid: str, ip: str = "", user_agent: str = "",
              machine_uuid: str = "",
-             hostname: str = "", public_ip: str = "") -> Dict[str, Any]:
+             hostname: str = "", public_ip: str = "",
+             app_version: str = "") -> Dict[str, Any]:
     serial = (serial or "").strip()
     mid = (mid or "").strip()
+    app_version = (app_version or "").strip()[:32]
     if not serial or not mid:
         raise LicenseError("יש לספק מפתח רישיון ומזהה מחשב.")
 
@@ -593,12 +608,14 @@ def validate(serial: str, mid: str, ip: str = "", user_agent: str = "",
                       validation_message = ?,
                       hardware_id       = COALESCE(NULLIF(?, ''), hardware_id),
                       hostname          = COALESCE(NULLIF(?, ''), hostname),
-                      client_public_ip  = COALESCE(NULLIF(?, ''), client_public_ip)
+                      client_public_ip  = COALESCE(NULLIF(?, ''), client_public_ip),
+                      app_version       = COALESCE(NULLIF(?, ''), app_version)
                 WHERE serial_key = ?""",
             (now_iso, next_due_iso, "הרישיון תקף.",
              (machine_uuid or "").strip(),
              (hostname or "").strip(),
              (public_ip or "").strip(),
+             app_version,
              serial),
         )
         data["last_validation_at"]     = now_iso

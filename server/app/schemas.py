@@ -26,6 +26,7 @@ class ActivateRequest(BaseModel):
     machine_uuid: Optional[str] = Field("", max_length=128)
     hostname:     Optional[str] = Field("", max_length=255)
     public_ip:    Optional[str] = Field("", max_length=64)
+    app_version:  Optional[str] = Field("", max_length=32)
 
 
 class ValidateRequest(BaseModel):
@@ -34,6 +35,7 @@ class ValidateRequest(BaseModel):
     machine_uuid: Optional[str] = Field("", max_length=128)
     hostname:     Optional[str] = Field("", max_length=255)
     public_ip:    Optional[str] = Field("", max_length=64)
+    app_version:  Optional[str] = Field("", max_length=32)
 
 
 class TrialRequest(BaseModel):
