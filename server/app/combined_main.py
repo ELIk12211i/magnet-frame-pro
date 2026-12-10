@@ -111,6 +111,21 @@ app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 # server/site/.
 # ---------------------------------------------------------------------------
 _SITE_DIR = Path(__file__).parent.parent / "site"
+
+
+# Redirect the old landing path to the clean root URL so visitors — and the
+# desktop app's not-yet-updated "רכישה" button, which still opens /site/ —
+# land on magnetframepro.co.il with no /site/ suffix. Declared BEFORE the
+# /site mount so these EXACT paths win over the StaticFiles handler; asset
+# subpaths (/site/downloads/…, /site/shots/…, /site/app_icon.png) don't
+# match here and still fall through to the mount, so downloads keep working.
+@app.get("/site", include_in_schema=False)
+@app.get("/site/", include_in_schema=False)
+@app.get("/site/index.html", include_in_schema=False)
+def _site_to_root():
+    return RedirectResponse("/", status_code=302)
+
+
 try:
     _SITE_DIR.mkdir(parents=True, exist_ok=True)
     _site_index = _SITE_DIR / "index.html"
