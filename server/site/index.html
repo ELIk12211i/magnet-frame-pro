@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <title>Magnet Frame PRO — הורדה ורכישה</title>
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/png" href="/site/app_icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,11 +26,14 @@
       var(--bg-0);
     color:var(--fg-0);
     min-height:100%;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; justify-content:center;
     padding:32px 18px;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:100%; max-width:620px}
+  /* margin:auto centers the card on tall viewports but, unlike
+     align-items:center, never clips the top when the content (gallery)
+     is taller than the screen — so the logo stays reachable. */
+  .wrap{width:100%; max-width:620px; margin:auto}
   .card{
     background:linear-gradient(180deg, var(--card), var(--card-2));
     border:1px solid var(--line);
@@ -40,10 +43,10 @@
     text-align:center;
   }
   .logo{
-    width:88px;height:88px;border-radius:22px;object-fit:contain;
+    width:92px;height:92px;border-radius:22px;object-fit:cover;
     margin:0 auto 18px; display:block;
-    background:#0C1120; border:1px solid var(--line); padding:10px;
-    box-shadow:0 0 40px -6px var(--accent-glow);
+    border:1px solid var(--line);
+    box-shadow:0 0 44px -6px var(--accent-glow);
   }
   h1{
     font-size:28px; font-weight:900; letter-spacing:-.4px; margin-bottom:6px;
@@ -120,18 +123,41 @@
   footer{margin-top:24px; color:var(--fg-2); font-size:12px; line-height:1.6}
   footer b{color:var(--fg-1); font-weight:600}
 
+  /* Screenshots gallery */
+  .shots{display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:center}
+  .shot{margin:0}
+  .shot img{
+    width:100%; aspect-ratio:16/9; object-fit:cover;
+    border-radius:12px; border:1px solid var(--line); background:#0C1120;
+    cursor:zoom-in; display:block;
+    transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .shot img:hover{transform:translateY(-2px); border-color:#3C6FD1;
+    box-shadow:0 12px 26px -14px rgba(74,111,224,.6)}
+  .shot figcaption{margin-top:7px; color:var(--fg-2); font-size:12px; font-weight:600; line-height:1.4}
+  .shot.wide{grid-column:1 / -1}
+  .lightbox{
+    position:fixed; inset:0; z-index:50; display:none;
+    align-items:center; justify-content:center; padding:24px;
+    background:rgba(5,8,14,.92); cursor:zoom-out;
+  }
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; border-radius:12px;
+    box-shadow:0 30px 80px -20px #000; border:1px solid var(--line)}
+
   @media (max-width:480px){
     .card{padding:30px 20px 26px; border-radius:22px}
     h1{font-size:24px}
     .phone{font-size:26px}
     .dl-primary{font-size:16px; padding:15px 18px}
+    .shots{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <img class="logo" src="logo.png" alt="Magnet Frame PRO" onerror="this.style.display='none'">
+      <img class="logo" src="/site/app_icon.png" alt="Magnet Frame PRO" onerror="this.style.display='none'">
       <h1>Magnet Frame PRO</h1>
       <p class="tagline">תוכנת עריכה ומסגור מגנטים לצילום מקצועי</p>
 
@@ -187,6 +213,17 @@
       <!-- ===== CLOSE (מחק שורה זו כדי להציג שוב) ===== -->
       <!-- ===== סוף גרסאות קודמות מוסתרות ===== -->
 
+      <!-- Screenshots -->
+      <hr class="divider">
+      <div class="sec-label">צילומי מסך מהתוכנה</div>
+      <div class="shots">
+        <figure class="shot"><img src="/site/shots/shot1.jpg" loading="lazy" alt="ייבוא תמונות" onclick="openShot(this)"><figcaption>ייבוא קל של תמונות</figcaption></figure>
+        <figure class="shot"><img src="/site/shots/shot2.jpg" loading="lazy" alt="עבודה עם מאות תמונות" onclick="openShot(this)"><figcaption>מאות תמונות — בלי תקיעות</figcaption></figure>
+        <figure class="shot"><img src="/site/shots/shot3.jpg" loading="lazy" alt="עורך מסגרות" onclick="openShot(this)"><figcaption>עורך מסגרות, טקסט ושכבות</figcaption></figure>
+        <figure class="shot"><img src="/site/shots/shot4.jpg" loading="lazy" alt="פעולה אוטומטית" onclick="openShot(this)"><figcaption>פעולה אוטומטית — מסגור חכם</figcaption></figure>
+        <figure class="shot wide"><img src="/site/shots/shot5.jpg" loading="lazy" alt="הכנה להדפסה" onclick="openShot(this)"><figcaption>סידור להדפסה וייצוא (PDF / PNG / JPG)</figcaption></figure>
+      </div>
+
       <!-- Contact / purchase -->
       <div class="contact">
         <div class="sec-label">לרכישה וליצירת קשר</div>
@@ -209,5 +246,18 @@
       </footer>
     </div>
   </div>
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('on')">
+    <img id="lightboxImg" src="" alt="">
+  </div>
+  <script>
+    function openShot(img){
+      var lb=document.getElementById('lightbox');
+      document.getElementById('lightboxImg').src=img.src;
+      lb.classList.add('on');
+    }
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){document.getElementById('lightbox').classList.remove('on');}
+    });
+  </script>
 </body>
 </html>
