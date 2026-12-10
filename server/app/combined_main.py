@@ -44,7 +44,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException as FastAPIHTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -167,7 +167,18 @@ def health():
 
 @app.get("/", include_in_schema=False)
 def root():
-    """Visitors hitting the bare root land on the marketing site."""
+    """Serve the marketing site at the bare root so the public URL stays
+    clean (``magnetframepro.co.il`` with no ``/site/`` suffix).
+
+    The ``/site/`` mount is kept for static assets (downloads, icon,
+    screenshots) and because the desktop app opens ``/site/`` for its
+    purchase / renew buttons; every asset in index.html uses an absolute
+    ``/site/...`` URL so the page renders identically at both paths.
+    Falls back to a redirect only if the index file is missing.
+    """
+    _idx = _SITE_DIR / "index.html"
+    if _idx.exists():
+        return FileResponse(str(_idx), media_type="text/html")
     return RedirectResponse("/site/", status_code=302)
 
 
