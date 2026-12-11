@@ -381,6 +381,26 @@ def dashboard(request: Request):
         for lic in recent:
             lic.setdefault("ai_balance_ils", 0.0)
             lic.setdefault("ai_used_ils", 0.0)
+    # Installer download counts — merge recorded hits with the installer
+    # files actually present so every version shows (0 if never downloaded).
+    from .. import database as _db
+    _dl_by_name = {r["filename"]: r for r in _db.get_download_counts()}
+    try:
+        _dl_dir = Path(__file__).resolve().parent.parent.parent / "site" / "downloads"
+        for _f in _dl_dir.iterdir():
+            if _f.is_file() and _f.suffix.lower() in (".exe", ".dmg"):
+                _dl_by_name.setdefault(
+                    _f.name,
+                    {"filename": _f.name, "count": 0, "last_download": None},
+                )
+    except Exception:
+        pass
+    download_counts = sorted(
+        _dl_by_name.values(),
+        key=lambda r: (-int(r.get("count") or 0), r["filename"]),
+    )
+    download_total = sum(int(r.get("count") or 0) for r in download_counts)
+
     ctx = {
         "page_title": "Dashboard",
         "active_nav": "dashboard",
@@ -388,6 +408,8 @@ def dashboard(request: Request):
         "stats": _stats.overview(),
         "recent_licenses": recent,
         "recent_events": _evt.recent_events(n=20),
+        "download_counts": download_counts,
+        "download_total": download_total,
     }
     return _render(request, "admin/dashboard.html", ctx)
 

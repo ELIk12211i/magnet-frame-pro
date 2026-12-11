@@ -167,6 +167,49 @@ def set_config(key: str, value: str) -> None:
         )
 
 
+# ---------------------------------------------------------------------------
+# Download counters (installer download tracking for the admin dashboard).
+# ---------------------------------------------------------------------------
+def record_download(filename: str) -> None:
+    """Increment the download counter for one installer file (upsert)."""
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT INTO download_counts (filename, count, last_download) "
+            "VALUES (?, 1, ?) "
+            "ON CONFLICT(filename) DO UPDATE SET "
+            "count = count + 1, last_download = excluded.last_download",
+            (filename, _now_iso()),
+        )
+
+
+def get_download_counts() -> list:
+    """Return per-file download rows, most-downloaded first.
+
+    Each row is a dict: ``{"filename", "count", "last_download"}``.
+    """
+    try:
+        with get_connection() as conn:
+            rows = conn.execute(
+                "SELECT filename, count, last_download FROM download_counts "
+                "ORDER BY count DESC, filename ASC"
+            ).fetchall()
+        return [dict(r) for r in rows]
+    except Exception:
+        return []
+
+
+def get_download_total() -> int:
+    """Return the grand total of all installer downloads."""
+    try:
+        with get_connection() as conn:
+            row = conn.execute(
+                "SELECT COALESCE(SUM(count), 0) AS total FROM download_counts"
+            ).fetchone()
+        return int(row["total"]) if row else 0
+    except Exception:
+        return 0
+
+
 def _seed_default_plans(conn: sqlite3.Connection) -> None:
     """Insert the out-of-the-box subscription plans on first DB boot.
 
@@ -868,6 +911,16 @@ def init_db() -> None:
                 key        TEXT PRIMARY KEY,
                 value      TEXT NOT NULL,
                 updated_at TEXT NOT NULL
+            );
+
+            -- Per-installer download counter (how many times each setup file
+            -- was downloaded from /site/downloads/). Shown on the admin
+            -- dashboard. Counts start from when this feature shipped;
+            -- downloads before that are not retroactively known.
+            CREATE TABLE IF NOT EXISTS download_counts (
+                filename      TEXT PRIMARY KEY,
+                count         INTEGER NOT NULL DEFAULT 0,
+                last_download TEXT
             );
             """
         )

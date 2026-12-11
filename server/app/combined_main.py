@@ -126,6 +126,32 @@ def _site_to_root():
     return RedirectResponse("/", status_code=302)
 
 
+# Serve installer downloads through an explicit route (declared BEFORE the
+# /site mount so it wins) that counts each download in the DB, then streams
+# the file. The {fname} segment never contains a slash, and basename() plus
+# the is_file() check block any path-traversal attempt. Range/resume and
+# HEAD requests are NOT counted, so the number reflects fresh download starts.
+@app.get("/site/downloads/{fname}", include_in_schema=False)
+def _download_installer(fname: str, request: Request):
+    safe = os.path.basename(fname)
+    target = (_SITE_DIR / "downloads" / safe).resolve()
+    downloads_dir = (_SITE_DIR / "downloads").resolve()
+    # Must resolve to a real file physically inside the downloads folder.
+    if (safe != fname
+            or downloads_dir not in target.parents
+            or not target.is_file()):
+        raise FastAPIHTTPException(status_code=404, detail="File not found")
+    if request.method == "GET" and not request.headers.get("range"):
+        try:
+            from .database import record_download
+            record_download(safe)
+        except Exception:
+            logger.exception("download count failed for %s", safe)
+    return FileResponse(
+        str(target), filename=safe, media_type="application/octet-stream"
+    )
+
+
 try:
     _SITE_DIR.mkdir(parents=True, exist_ok=True)
     _site_index = _SITE_DIR / "index.html"
